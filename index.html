@@ -1,0 +1,1095 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Creador y Optimizador de CV UTP - Formato Sin Experiencia</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    /* Estilos de tipografía y visualización del lienzo de hoja A4 real */
+    .a4-page {
+      width: 210mm;
+      min-height: 297mm;
+      padding: 20mm;
+      background: white;
+      color: black;
+      box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.3), 0 8px 10px -6px rgba(0, 0, 0, 0.3);
+      font-family: Arial, Helvetica, sans-serif;
+    }
+
+    /* Reglas específicas para la impresión física o guardado en PDF de la hoja A4 */
+    @media print {
+      body {
+        background: white !important;
+        color: black !important;
+        margin: 0 !important;
+        padding: 0 !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+      .print-container {
+        width: 100% !important;
+        max-width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        box-shadow: none !important;
+        background: white !important;
+      }
+      .a4-page {
+        box-shadow: none !important;
+        margin: 0 !important;
+        padding: 1.5cm 1.5cm 1.5cm 1.5cm !important; /* Márgenes recomendados para CV */
+        width: 100% !important;
+        min-height: auto !important;
+      }
+    }
+
+    /* Ocultar scrollbars estéticos */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0f172a;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #334155;
+      border-radius: 3px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #475569;
+    }
+  </style>
+</head>
+<body class="bg-slate-900 text-slate-100 min-h-screen flex flex-col font-sans antialiased">
+
+  <!-- Header Principal (Oculto al Imprimir) -->
+  <header class="no-print bg-slate-950 border-b border-slate-800 py-4 px-6 flex flex-col md:flex-row justify-between items-center gap-4">
+    <div class="flex items-center gap-3">
+      <div class="bg-red-700 text-white font-extrabold px-3 py-1.5 rounded-md tracking-wider text-lg">
+        UTP
+      </div>
+      <div>
+        <h1 class="text-xl font-bold tracking-tight">Creador de CV Profesional Interactiva</h1>
+        <p class="text-xs text-slate-400">Modelo Oficial para Estudiantes sin Experiencia Laboral (Portafolio 3)</p>
+      </div>
+    </div>
+
+    <div class="flex flex-wrap gap-3 items-center">
+      <button 
+        onclick="window.print()"
+        class="bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-1.5 px-5 rounded text-xs transition-all duration-250 flex items-center gap-2 shadow-lg hover:shadow-emerald-900/20"
+      >
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+        </svg>
+        Descargar en PDF / Imprimir
+      </button>
+    </div>
+  </header>
+
+  <!-- Cuerpo Principal -->
+  <main class="flex-1 flex flex-col lg:flex-row overflow-hidden">
+    
+    <!-- Panel Izquierdo: Formulario de Control (Oculto al Imprimir) -->
+    <section class="no-print w-full lg:w-1/2 p-6 overflow-y-auto border-r border-slate-800 bg-slate-900/40 flex flex-col gap-6">
+      
+      <!-- Panel de Rúbrica y Puntuación en Tiempo Real -->
+      <div class="bg-slate-850 p-4 rounded-xl border border-slate-800 shadow-inner">
+        <div class="flex justify-between items-center mb-3">
+          <h2 class="font-bold text-xs text-slate-400 uppercase tracking-wider">Puntuación Estimada de Rúbrica UTP</h2>
+          <div class="bg-slate-900 px-3 py-1 rounded-full border border-slate-800">
+            <span class="text-xs text-slate-400">Puntaje CV: </span>
+            <span id="rubricScoreDisplay" class="font-extrabold text-base text-emerald-400">
+              20 / 20 pts
+            </span>
+          </div>
+        </div>
+
+        <!-- Barra de Progreso -->
+        <div class="w-full bg-slate-800 h-2 rounded-full overflow-hidden mb-3">
+          <div id="rubricProgressBar" class="h-full bg-emerald-500 rounded-full transition-all duration-500" style="width: 100%;"></div>
+        </div>
+
+        <!-- Lista de Sugerencias -->
+        <div id="feedbackList" class="space-y-2 max-h-36 overflow-y-auto pr-2">
+          <!-- Populado dinámicamente con JS -->
+        </div>
+      </div>
+
+      <!-- Menú de Pestañas Navegables -->
+      <div class="flex border-b border-slate-800 overflow-x-auto gap-1">
+        <button onclick="switchTab('contacto')" id="tab-contacto" class="tab-btn py-2 px-3.5 text-xs font-semibold whitespace-nowrap rounded-t-lg transition-all border-t-2 border-red-500 bg-slate-850 text-red-400">
+          Contacto
+        </button>
+        <button onclick="switchTab('perfil')" id="tab-perfil" class="tab-btn py-2 px-3.5 text-xs font-semibold whitespace-nowrap rounded-t-lg transition-all text-slate-400 hover:text-slate-200">
+          Perfil Profesional
+        </button>
+        <button onclick="switchTab('educacion')" id="tab-educacion" class="tab-btn py-2 px-3.5 text-xs font-semibold whitespace-nowrap rounded-t-lg transition-all text-slate-400 hover:text-slate-200">
+          Educación
+        </button>
+        <button onclick="switchTab('extracurriculares')" id="tab-extracurriculares" class="tab-btn py-2 px-3.5 text-xs font-semibold whitespace-nowrap rounded-t-lg transition-all text-slate-400 hover:text-slate-200">
+          Actividades Extra
+        </button>
+        <button onclick="switchTab('logros')" id="tab-logros" class="tab-btn py-2 px-3.5 text-xs font-semibold whitespace-nowrap rounded-t-lg transition-all text-slate-400 hover:text-slate-200">
+          Logros UTP
+        </button>
+        <button onclick="switchTab('adicional')" id="tab-adicional" class="tab-btn py-2 px-3.5 text-xs font-semibold whitespace-nowrap rounded-t-lg transition-all text-slate-400 hover:text-slate-200">
+          Cursos e Idiomas
+        </button>
+      </div>
+
+      <!-- Contenedor del Formulario Activo -->
+      <div class="bg-slate-850 p-5 rounded-xl border border-slate-800 flex-1 flex flex-col min-h-[400px]">
+        
+        <!-- PESTAÑA: CONTACTO -->
+        <div id="panel-contacto" class="tab-panel space-y-4">
+          <h3 class="font-bold text-sm text-slate-300 border-b border-slate-800 pb-2">Información de Contacto</h3>
+          
+          <div>
+            <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Nombre Completo (Mayúsculas recomendado)</label>
+            <input type="text" id="input-nombre" oninput="updateData('nombre', this.value)" class="w-full bg-slate-900 border border-slate-700 rounded p-2 text-sm text-white focus:outline-none focus:border-red-500">
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Distrito y Provincia</label>
+              <input type="text" id="input-direccion" oninput="updateData('direccion', this.value)" class="w-full bg-slate-900 border border-slate-700 rounded p-2 text-sm text-white focus:outline-none focus:border-red-500">
+            </div>
+            <div>
+              <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Teléfono o Celular</label>
+              <input type="text" id="input-telefono" oninput="updateData('telefono', this.value)" class="w-full bg-slate-900 border border-slate-700 rounded p-2 text-sm text-white focus:outline-none focus:border-red-500">
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Correo Electrónico</label>
+              <input type="email" id="input-correo" oninput="updateData('correo', this.value)" class="w-full bg-slate-900 border border-slate-700 rounded p-2 text-sm text-white focus:outline-none focus:border-red-500">
+            </div>
+            <div>
+              <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Enlace de LinkedIn</label>
+              <input type="text" id="input-linkedin" oninput="updateData('linkedin', this.value)" class="w-full bg-slate-900 border border-slate-700 rounded p-2 text-sm text-white focus:outline-none focus:border-red-500">
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Enlace de Portafolio Digital (Opcional)</label>
+            <input type="text" id="input-portafolio" oninput="updateData('portafolio', this.value)" placeholder="Canva, Behance o Wix" class="w-full bg-slate-900 border border-slate-700 rounded p-2 text-sm text-white focus:outline-none focus:border-red-500">
+            <p class="text-[9px] text-slate-400 mt-1">Recomendado solo para carreras creativas. Para Educación Primaria puedes dejarlo vacío.</p>
+          </div>
+        </div>
+
+        <!-- PESTAÑA: PERFIL -->
+        <div id="panel-perfil" class="tab-panel space-y-4 hidden">
+          <div class="flex justify-between items-center border-b border-slate-800 pb-2">
+            <h3 class="font-bold text-sm text-slate-300">Perfil Profesional</h3>
+            <span id="profileWords" class="text-xs text-slate-400">0 palabras</span>
+          </div>
+          <p class="text-xs text-slate-400 leading-relaxed">
+            Tu perfil debe tener de 35 a 90 palabras y estructurarse bajo el modelo UTP: Ciclo, Carrera, Universidad, Software/Idiomas, áreas de interés y tus mejores competencias blandas pedagógicas.
+          </p>
+          <textarea id="input-perfil" oninput="updateData('perfil', this.value)" rows="8" class="w-full bg-slate-900 border border-slate-700 rounded p-3 text-sm text-white focus:outline-none focus:border-red-500 leading-relaxed font-mono"></textarea>
+        </div>
+
+        <!-- PESTAÑA: EDUCACIÓN -->
+        <div id="panel-educacion" class="tab-panel space-y-4 hidden">
+          <h3 class="font-bold text-sm text-slate-300 border-b border-slate-800 pb-2">Educación Universitaria</h3>
+          
+          <div class="bg-slate-900/40 p-4 rounded border border-slate-800 space-y-3">
+            <div>
+              <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Institución Educativa</label>
+              <input type="text" id="input-edu-institucion" oninput="updateEdu('institucion', this.value)" class="w-full bg-slate-900 border border-slate-700 rounded p-2 text-sm text-white">
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Periodo (Mes Año - Término estimado)</label>
+                <input type="text" id="input-edu-periodo" oninput="updateEdu('periodo', this.value)" class="w-full bg-slate-900 border border-slate-700 rounded p-2 text-sm text-white">
+              </div>
+              <div>
+                <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Especialidad y Ciclo</label>
+                <input type="text" id="input-edu-detalle" oninput="updateEdu('detalle', this.value)" class="w-full bg-slate-900 border border-slate-700 rounded p-2 text-sm text-white">
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- PESTAÑA: EXTRACURRICULARES -->
+        <div id="panel-extracurriculares" class="tab-panel space-y-4 hidden flex-1 flex flex-col">
+          <div class="flex justify-between items-center border-b border-slate-800 pb-2">
+            <h3 class="font-bold text-sm text-slate-300">Actividades Extracurriculares</h3>
+            <button onclick="addExtracurricular()" class="bg-red-700 hover:bg-red-600 text-white text-[10px] font-bold py-1 px-3 rounded">
+              + Agregar Actividad
+            </button>
+          </div>
+          <p class="text-xs text-slate-400">
+            Describe voluntariados, proyectos académicos o ayuda independiente. Comienza cada logro con un **verbo de acción** en primera persona (ej. *Diseñé*, *Implementé*, *Coordiné*).
+          </p>
+
+          <div id="extracurricularesContainer" class="space-y-4 flex-1 overflow-y-auto max-h-[350px] pr-2">
+            <!-- Cargado dinámicamente -->
+          </div>
+        </div>
+
+        <!-- PESTAÑA: LOGROS -->
+        <div id="panel-logros" class="tab-panel space-y-4 hidden">
+          <div class="flex justify-between items-center border-b border-slate-800 pb-2">
+            <h3 class="font-bold text-sm text-slate-300">Logros y Reconocimientos</h3>
+            <button onclick="addLogro()" class="bg-red-700 hover:bg-red-600 text-white text-[10px] font-bold py-1 px-3 rounded">
+              + Agregar Logro
+            </button>
+          </div>
+          <p class="text-xs text-slate-400">
+            Añade delegaturas de curso, becas UTP, primeros puestos, o excelentes calificaciones en proyectos finales de carrera.
+          </p>
+          <div id="logrosContainer" class="space-y-3">
+            <!-- Dinámico -->
+          </div>
+        </div>
+
+        <!-- PESTAÑA: INFORMACIÓN ADICIONAL -->
+        <div id="panel-adicional" class="tab-panel space-y-4 hidden">
+          <div class="flex justify-between items-center border-b border-slate-800 pb-2">
+            <h3 class="font-bold text-sm text-slate-300">Información Adicional</h3>
+            <button onclick="addAdicional()" class="bg-red-700 hover:bg-red-600 text-white text-[10px] font-bold py-1 px-3 rounded">
+              + Agregar Curso / Idioma
+            </button>
+          </div>
+          <p class="text-xs text-slate-400">
+            Añade niveles de idiomas (ICPNA, Británico, etc.), cursos de informática y ofimática, conferencias o talleres en la UTP.
+          </p>
+          <div id="adicionalContainer" class="space-y-3">
+            <!-- Dinámico -->
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- Panel Derecho: Vista Previa Real A4 -->
+    <section class="w-full lg:w-1/2 p-4 lg:p-8 bg-slate-950 overflow-y-auto flex justify-center print-container">
+      
+      <div class="a4-page relative flex flex-col justify-between" id="cvCanvas">
+        <div>
+          <!-- CABECERA DEL CV -->
+          <div class="text-center mb-6">
+            <h1 id="preview-nombre" class="text-[17pt] font-bold tracking-wide uppercase m-0 p-0 text-gray-900 font-sans">
+              <!-- JS -->
+            </h1>
+            <div id="preview-contact-bar" class="text-[9pt] text-gray-700 mt-2 font-sans flex flex-wrap justify-center gap-1.5 divide-x divide-gray-400">
+              <!-- JS -->
+            </div>
+          </div>
+
+          <!-- SECCIÓN: PERFIL -->
+          <div class="mb-5">
+            <h2 class="text-[10pt] font-bold tracking-wider text-gray-950 font-sans border-b-2 border-gray-950 pb-0.5 mb-1.5 uppercase">
+              PERFIL
+            </h2>
+            <p id="preview-perfil" class="text-[9.5pt] text-gray-800 leading-normal font-sans text-justify m-0">
+              <!-- JS -->
+            </p>
+          </div>
+
+          <!-- SECCIÓN: EDUCACIÓN -->
+          <div class="mb-5">
+            <h2 class="text-[10pt] font-bold tracking-wider text-gray-950 font-sans border-b-2 border-gray-950 pb-0.5 mb-1.5 uppercase">
+              EDUCACIÓN
+            </h2>
+            <div id="preview-educacion" class="font-sans text-[9.5pt]">
+              <!-- JS -->
+            </div>
+          </div>
+
+          <!-- SECCIÓN: EXTRACURRICULARES -->
+          <div class="mb-5" id="section-extracurriculares">
+            <h2 class="text-[10pt] font-bold tracking-wider text-gray-950 font-sans border-b-2 border-gray-950 pb-0.5 mb-1.5 uppercase">
+              ACTIVIDADES EXTRA CURRICULARES
+            </h2>
+            <div id="preview-extracurriculares" class="space-y-3.5">
+              <!-- JS -->
+            </div>
+          </div>
+
+          <!-- SECCIÓN: LOGROS -->
+          <div class="mb-5" id="section-logros">
+            <h2 class="text-[10pt] font-bold tracking-wider text-gray-950 font-sans border-b-2 border-gray-950 pb-0.5 mb-1.5 uppercase">
+              LOGROS Y RECONOCIMIENTOS
+            </h2>
+            <ul id="preview-logros" class="list-disc pl-5 space-y-1 font-sans text-[9.5pt] text-gray-800 text-justify">
+              <!-- JS -->
+            </ul>
+          </div>
+
+          <!-- SECCIÓN: ADICIONAL -->
+          <div class="mb-5" id="section-adicional">
+            <h2 class="text-[10pt] font-bold tracking-wider text-gray-950 font-sans border-b-2 border-gray-950 pb-0.5 mb-1.5 uppercase">
+              INFORMACIÓN ADICIONAL
+            </h2>
+            <ul id="preview-adicional" class="list-disc pl-5 space-y-1 font-sans text-[9.5pt] text-gray-800">
+              <!-- JS -->
+            </ul>
+          </div>
+
+        </div>
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- LÓGICA INTERACTIVA EN JAVASCRIPT -->
+  <script>
+    // Plantillas de Carreras Adaptadas al Estándar de la Rúbrica
+    const CAREER_TEMPLATES = {
+      primaria: {
+        nombre: "TU NOMBRE COMPLETO",
+        direccion: "Tu Distrito, Lima",
+        telefono: "999888777",
+        correo: "tu_correo@gmail.com",
+        linkedin: "linkedin.com/in/tu-usuario",
+        portafolio: "",
+        perfil: "Estudiante de 5to ciclo de la carrera de Educación Primaria de la Universidad Tecnológica del Perú. Con conocimientos básicos en herramientas de ofimática como Microsoft Word y Microsoft Excel, así como del idioma inglés a nivel básico en proceso. Con gran interés por incorporarse como auxiliar de aula, asistente pedagógico o tutor de reforzamiento en instituciones educativas públicas o privadas. Destaco por mi empatía, paciencia, comunicación asertiva y alta creatividad para el diseño de sesiones lúdicas de aprendizaje.",
+        educacion: [
+          {
+            institucion: "Universidad Tecnológica del Perú",
+            periodo: "Mar 2024 – En curso",
+            detalle: "Estudiante de Educación Primaria, V ciclo."
+          }
+        ],
+        extracurriculares: [
+          {
+            organizacion: "REFORZAMIENTO ESCOLAR INDEPENDIENTE (PROYECTO PROPIO)",
+            periodo: "Ene 2025 – Mar 2025",
+            descripcion: "Iniciativa personal de apoyo y nivelación académica a escolares de primaria.",
+            rol: "Asesor Pedagógico / Tutor Particular",
+            logros: [
+              "Diseñé e implementé sesiones de aprendizaje lúdicas de lectoescritura y matemáticas básicas dirigidas a 5 niños en edad escolar.",
+              "Elaboré material didáctico personalizado usando recursos interactivos, mejorando el interés y comprensión del estudiante en un 25%."
+            ]
+          },
+          {
+            organizacion: "VOLUNTARIADO JÓVENES EDUCADORES DE LIMA",
+            periodo: "Ago 2024 – Dic 2024",
+            descripcion: "Colectivo social orientado al desarrollo socio-emocional e integral infantil.",
+            rol: "Voluntario de Dinámicas Recreativas",
+            logros: [
+              "Coordiné y dirigí talleres de cuentacuentos y manualidades para grupos de más de 15 niños, estimulando su expresión verbal.",
+              "Organicé y clasifiqué los recursos y materiales pedagógicos de los talleres semanales garantizando un ambiente seguro de trabajo."
+            ]
+          }
+        ],
+        logros: [
+          "Elegido Delegado Académico de los cursos de Didáctica de la Lectoescritura y Psicología del Aprendizaje.",
+          "Primer Puesto en el Proyecto Final de Ciencias Naturales por la creación de un manual didáctico interactivo para educación primaria.",
+          "Mantenimiento del Tercio Superior de la carrera durante el año académico 2024."
+        ],
+        adicional: [
+          "Taller de Estrategias Didácticas para el Aprendizaje Activo - UTP (2025).",
+          "Seminario de Herramientas Digitales y Recursos TIC para Docentes - UTP (2024).",
+          "Dominio de herramientas de ofimática (Microsoft Word y Excel) a nivel básico.",
+          "Conocimiento del idioma Inglés a nivel Básico."
+        ]
+      },
+      industrial: {
+        nombre: "ANDREA BARRIOS CORCUERA",
+        direccion: "Breña, Lima",
+        telefono: "999888777",
+        correo: "abarrios@gmail.com",
+        linkedin: "linkedin.com/in/andreabarrios",
+        portafolio: "",
+        perfil: "Estudiante de 6to ciclo de la carrera de Ingeniería Industrial de la Universidad Tecnológica del Perú. Con sólidos conocimientos en Microsoft Excel, Power BI, AutoCAD, AutoDesk, SAP y del idioma inglés a nivel intermedio. Con interés por ganar experiencia laboral formal en el área de operaciones, control de calidad, logística o gestión de procesos. Con facilidad para el trabajo en equipo, orientación a resultados y sólida capacidad analítica.",
+        educacion: [
+          {
+            institucion: "Universidad Tecnológica del Perú",
+            periodo: "Mar 2021 – En curso",
+            detalle: "Estudiante de Ingeniería Industrial, VI ciclo."
+          }
+        ],
+        extracurriculares: [
+          {
+            organizacion: "CASA HOGAR ADULTO MAYOR NSD",
+            periodo: "Oct 2023 – Mayo 2024",
+            descripcion: "Comunidad de apoyo social dedicada al cuidado integral del adulto mayor.",
+            rol: "Voluntario de Apoyo Logístico",
+            logros: [
+              "Diseñé y optimicé el inventario de donaciones y suministros mensuales, reduciendo discrepancias en un 15%.",
+              "Coordiné y lideré actividades recreativas y de integración para más de 30 adultos mayores, mejorando la participación comunitaria."
+            ]
+          },
+          {
+            organizacion: "ORGANIZACIÓN NACIONAL DE PROCESOS ELECTORALES (ONPE)",
+            periodo: "Abr 2024 – Abr 2024",
+            descripcion: "Organismo constitucional autónomo encargado de la ejecución de procesos electorales.",
+            rol: "Coordinador de Fila / Orientador",
+            logros: [
+              "Orienté y organicé el flujo de más de 500 votantes durante la jornada electoral, asegurando el orden y el cumplimiento de protocolos.",
+              "Clasifiqué y verifiqué actas de sufragio con alta precisión bajo condiciones de alta presión temporal."
+            ]
+          }
+        ],
+        logros: [
+          "Delegado académico del curso de Física I y Procesos para Ingeniería (Ciclos 2023-II y 2024-I).",
+          "Perteneciente al Décimo Superior de la facultad con Beca por Excelencia Académica UTP obtenida en 2023.",
+          "Desarrollé un proyecto integral de optimización de tiempos en una línea de ensamble usando simulación de sistemas en Arena."
+        ],
+        adicional: [
+          "Certificado en Microsoft Excel Nivel Avanzado - Sistemas UNI (2024)",
+          "Certificado en Power BI para Gestión de Datos - UTP (2024)",
+          "Certificado de Inglés Intermedio concluido - Asociación Cultural Peruano Británica (2023)",
+          "Miembro activo del Círculo de Estudios de Lean Manufacturing - UTP"
+        ]
+      },
+      sistemas: {
+        nombre: "ANDRÉS PAREDES GÓMEZ",
+        direccion: "Surco, Lima",
+        telefono: "999111222",
+        correo: "aparedes@gmail.com",
+        linkedin: "linkedin.com/in/andresparedes",
+        portafolio: "github.com/andresparedes",
+        perfil: "Estudiante de 5to ciclo de la carrera de Ingeniería de Sistemas e Informática de la Universidad Tecnológica del Perú. Con sólidos conocimientos en desarrollo web (HTML/CSS, React), programación en Python y Java, bases de datos SQL y metodologías ágiles (Scrum). Interés en incorporarse al área de soporte de TI, desarrollo de software o análisis de datos. Poseo alto sentido de responsabilidad, pensamiento lógico y adaptabilidad al cambio.",
+        educacion: [
+          {
+            institucion: "Universidad Tecnológica del Perú",
+            periodo: "Ago 2022 – En curso",
+            detalle: "Estudiante de Ingeniería de Sistemas e Informática, V ciclo."
+          }
+        ],
+        extracurriculares: [
+          {
+            organizacion: "PROYECTO SOCIAL TECH-UTP",
+            periodo: "Set 2023 – Dic 2023",
+            descripcion: "Iniciativa universitaria dedicada a la alfabetización digital en sectores vulnerables.",
+            rol: "Facilitador / Expositor Técnico",
+            logros: [
+              "Impartí talleres prácticos de computación básica y navegación segura en internet para un grupo de 40 jóvenes de bajos recursos.",
+              "Desarrollé plantillas lúdicas de aprendizaje que incrementaron en un 30% la retención del conocimiento según evaluaciones finales."
+            ]
+          },
+          {
+            organizacion: "CARRERA DE INGENIERÍA DE SISTEMAS - UTP",
+            periodo: "Abr 2023 – Jul 2023",
+            descripcion: "Soporte técnico y mantenimiento preventivo de aulas tecnológicas.",
+            rol: "Ayudante Técnico Voluntario",
+            logros: [
+              "Colaboré en el diagnóstico y solución de software en laboratorios de cómputo, minimizando tiempos de inactividad.",
+              "Asistí en la configuración de redes locales y ensamblaje preventivo de hardware de más de 25 equipos."
+            ]
+          }
+        ],
+        logros: [
+          "Primer puesto en la Hackathon Interna del Ciclo 2024-I por desarrollo de un aplicativo de reserva de salas académicas.",
+          "Delegado estudiantil de los cursos de Base de Datos y Programación Orientada a Objetos.",
+          "Beca por Excelencia Académica UTP de manera consecutiva (Ciclos 2023-I y 2024-I)."
+        ],
+        adicional: [
+          "Certificación Internacional: Scrum Foundation Professional Certificate (SFPC) - CertiProf (2024)",
+          "Certificado en Base de Datos PostgreSQL y SQL Server - Sistemas UNI (2023)",
+          "Idioma Inglés - Nivel Avanzado concluido en el Centro de Idiomas UTP (2024)",
+          "Proyecto Personal: Creación de un gestor de finanzas personales usando React y Tailwind CSS."
+        ]
+      },
+      administracion: {
+        nombre: "CARLOS MEDINA RUIZ",
+        direccion: "San Miguel, Lima",
+        telefono: "987654321",
+        correo: "cmedinar@gmail.com",
+        linkedin: "linkedin.com/in/carlosmedina",
+        portafolio: "",
+        perfil: "Estudiante de 6to ciclo de la carrera de Administración de Empresas de la Universidad Tecnológica del Perú. Con competencias en gestión administrativa, planeamiento estratégico, análisis financiero básico y control de indicadores clave (KPI). Dominio intermedio de Microsoft Excel y herramientas de diseño corporativo. Interés en realizar prácticas en las áreas de Recursos Humanos, Finanzas o Planeamiento Comercial. Proactivo, ordenado y con capacidad de liderazgo.",
+        educacion: [
+          {
+            institucion: "Universidad Tecnológica del Perú",
+            periodo: "Mar 2021 – En curso",
+            detalle: "Estudiante de Administración de Empresas, VI ciclo."
+          }
+        ],
+        extracurriculares: [
+          {
+            organizacion: "CÁMARA DE COMERCIO ESTUDIANTIL - UTP",
+            periodo: "Oct 2023 – Mar 2024",
+            descripcion: "Asociación universitaria enfocada en promover el emprendimiento profesional.",
+            rol: "Coordinador de Eventos Académicos",
+            logros: [
+              "Lideré el comité organizador de la I Feria de Emprendimiento Digital, convocando a más de 15 ponentes nacionales.",
+              "Diseñé los presupuestos y cronogramas operativos del evento, logrando un ahorro del 10% en costos logísticos."
+            ]
+          },
+          {
+            organizacion: "MUNICIPALIDAD DE LIMA (VOLUNTARIADO)",
+            periodo: "Ene 2023 – Mar 2023",
+            descripcion: "Programa de asistencia comunitaria y empoderamiento a microempresas locales.",
+            rol: "Asesor en Gestión Básica",
+            logros: [
+              "Asesoré a 5 microempresarios locales en la estructuración de sus costos operativos y uso de planillas sencillas de Excel.",
+              "Organicé charlas sobre formalización de negocios para un grupo acumulado de 60 emprendedores informales."
+            ]
+          }
+        ],
+        logros: [
+          "Elegido Representante del Ciclo en la jornada de Innovación de Negocios UTP 2023.",
+          "Delegado de los cursos de Administración General, Gestión Financiera y Marketing Estratégico.",
+          "Reconocimiento de Honor por ocupar el tercio superior de la carrera."
+        ],
+        adicional: [
+          "Certificado de Microsoft Excel Especialista (MOS) - Sistemas UNI (2024)",
+          "Certificado en Gestión y Análisis Financiero - UTP (2024)",
+          "Idioma Inglés - Nivel Intermedio concluido en el ICPNA (2023)",
+          "Taller Práctico en Inteligencia Artificial aplicada a los negocios (2024)"
+        ]
+      },
+      derecho: {
+        nombre: "VALERIA CASTRO VILLAR",
+        direccion: "Lince, Lima",
+        telefono: "945123789",
+        correo: "vcastrov@gmail.com",
+        linkedin: "linkedin.com/in/valeriacastro",
+        portafolio: "",
+        perfil: "Estudiante de 6to ciclo de la carrera de Derecho de la Universidad Tecnológica del Perú. Apasionado por la investigación jurídica, análisis doctrinario y redacción de documentos legales con sólido rigor analítico. Interés en desarrollarse en las áreas de Derecho Civil, Corporativo o Derecho Administrativo dentro de firmas legales u organismos públicos. Facilidad para la argumentación oral, capacidad de negociación y orientación ética.",
+        educacion: [
+          {
+            institucion: "Universidad Tecnológica del Perú",
+            periodo: "Mar 2021 – En curso",
+            detalle: "Estudiante de Derecho, VI ciclo."
+          }
+        ],
+        extracurriculares: [
+          {
+            organizacion: "CÍRCULO DE ESTUDIOS DE DERECHO CIVIL - UTP",
+            periodo: "Ago 2023 – En curso",
+            descripcion: "Grupo de investigación y debate sobre el Código Civil peruano y jurisprudencia.",
+            rol: "Miembro Investigador",
+            logros: [
+              "Elaboré 3 artículos de análisis sobre contratos modernos e ineficacia de actos jurídicos, presentados en los coloquios internos.",
+              "Lideré el equipo de debate de la UTP en el Encuentro Interuniversitario de Litigación Oral, alcanzando semifinales."
+            ]
+          },
+          {
+            organizacion: "SOCIOCULTURAL CORAZONES SOLIDARIOS",
+            periodo: "Jun 2023 – Dic 2023",
+            descripcion: "ONG enfocada en dar soporte socio-legal básico y acompañamiento a familias vulnerables.",
+            rol: "Voluntario de Asistencia Legal Básica",
+            logros: [
+              "Apoyé en la redacción de solicitudes de conciliación y minutas simples bajo supervisión de abogados colegiados.",
+              "Sistematicé expedientes de casos de derecho familiar para facilitar el seguimiento de los defensores de la ONG."
+            ]
+          }
+        ],
+        logros: [
+          "Primer lugar en el Concurso Anual de Ensayos Jurídicos UTP (2023) con el tema: 'Modernización contractual'.",
+          "Delegado académico en los cursos de Derecho Civil Obligaciones, Derecho Constitucional y Acto Jurídico.",
+          "Mantenimiento del Décimo Superior académico durante 4 ciclos consecutivos."
+        ],
+        adicional: [
+          "Certificado en Técnicas de Litigación Oral y Argumentación Jurídica - CAL (2024)",
+          "Curso Especializado en Contratación Estatal y Derecho Administrativo - Centro de Estudios Jurídicos (2023)",
+          "Dominio de herramientas ofimáticas (Microsoft Word avanzado) aplicado a la redacción judicial.",
+          "Idioma Inglés - Nivel Intermedio concluido - ICPNA (2023)"
+        ]
+      },
+      psicologia: {
+        nombre: "SOFÍA TASSARA RIVAS",
+        direccion: "Miraflores, Lima",
+        telefono: "990444333",
+        correo: "stassarar@gmail.com",
+        linkedin: "linkedin.com/in/sofiatassara",
+        portafolio: "",
+        perfil: "Estudiante de 6to ciclo de la carrera de Psicología de la Universidad Tecnológica del Perú. Con formación teórica sólida en técnicas de entrevista psicológica, aplicación y calificación de pruebas psicométricas y proyectivas, y diseño de talleres de salud mental. Orientado a desarrollarse en el ámbito clínico o de Psicología Organizacional (selección de personal, clima laboral). Con alta empatía, escucha activa y confidencialidad ética.",
+        educacion: [
+          {
+            institucion: "Universidad Tecnológica del Perú",
+            periodo: "Ago 2021 – En curso",
+            detalle: "Estudiante de Psicología, VI ciclo."
+          }
+        ],
+        extracurriculares: [
+          {
+            organizacion: "VOLUNTARIADO JÓVENES POR LA SALUD MENTAL",
+            periodo: "Nov 2023 – Abr 2024",
+            descripcion: "Colectivo social orientado al desarrollo psicoeducativo en colegios estatales.",
+            rol: "Coordinador de Talleres Educativos",
+            logros: [
+              "Diseñé y facilité talleres de autoestima, prevención del bullying y orientación vocacional dirigidos a 120 adolescentes.",
+              "Elaboré informes cualitativos de participación para la dirección del colegio, detectando casos de atención prioritaria."
+            ]
+          },
+          {
+            organizacion: "CASA DE REPOSO DEL ADULTO MAYOR NSD",
+            periodo: "Mar 2023 – Jul 2023",
+            descripcion: "Asociación dedicada al cuidado geriátrico integral.",
+            rol: "Voluntario de Acompañamiento Emocional",
+            logros: [
+              "Apliqué técnicas de estimulación cognitiva y talleres lúdicos individuales para promover la memoria activa en 15 residentes.",
+              "Brindé soporte de escucha activa diaria, registrando las observaciones de cambios anímicos para la psicóloga de planta."
+            ]
+          }
+        ],
+        logros: [
+          "Elegido Delegado de las asignaturas de Pruebas Psicológicas I, Psicología del Desarrollo y Entrevista Psicológica.",
+          "Tercio Superior Académico de la carrera con Beca de Excelencia Académica UTP activa durante el periodo 2023.",
+          "Colaboré como co-organizador en la Semana de la Salud Mental UTP 2023, gestionando el registro de más de 400 participantes."
+        ],
+        adicional: [
+          "Curso en Calificación e Interpretación de Pruebas Psicométricas en Niños y Adultos - Grupo Psicotec (2024)",
+          "Certificado de Especialización en Primeros Auxilios Psicológicos (PAP) - Universidad Autónoma de Barcelona (Online, 2023)",
+          "Dominio de Microsoft Excel e IBM SPSS (análisis estadístico básico) para proyectos de investigación.",
+          "Certificado en Inglés Intermedio - Idiomas Católica (2023)"
+        ]
+      }
+    };
+
+    // Estado del CV
+    let cvData = JSON.parse(JSON.stringify(CAREER_TEMPLATES.primaria));
+
+    // Cambiar entre pestañas
+    function switchTab(tabId) {
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.classList.remove('border-t-2', 'border-red-500', 'bg-slate-850', 'text-red-400');
+        btn.classList.add('text-slate-400', 'hover:text-slate-200');
+      });
+      document.querySelectorAll('.tab-panel').forEach(panel => {
+        panel.classList.add('hidden');
+      });
+
+      const activeBtn = document.getElementById(`tab-${tabId}`);
+      activeBtn.classList.remove('text-slate-400', 'hover:text-slate-200');
+      activeBtn.classList.add('border-t-2', 'border-red-500', 'bg-slate-850', 'text-red-400');
+
+      document.getElementById(`panel-${tabId}`).classList.remove('hidden');
+    }
+
+    // Inicializar inputs del formulario con los datos actuales
+    function populateForm() {
+      document.getElementById('input-nombre').value = cvData.nombre;
+      document.getElementById('input-direccion').value = cvData.direccion;
+      document.getElementById('input-telefono').value = cvData.telefono;
+      document.getElementById('input-correo').value = cvData.correo;
+      document.getElementById('input-linkedin').value = cvData.linkedin;
+      document.getElementById('input-portafolio').value = cvData.portafolio || "";
+      document.getElementById('input-perfil').value = cvData.perfil;
+      
+      document.getElementById('input-edu-institucion').value = cvData.educacion[0].institucion;
+      document.getElementById('input-edu-periodo').value = cvData.educacion[0].periodo;
+      document.getElementById('input-edu-detalle').value = cvData.educacion[0].detalle;
+
+      renderExtracurricularesForm();
+      renderLogrosForm();
+      renderAdicionalForm();
+    }
+
+    // Cargar plantilla por carrera
+    function loadCareerTemplate(careerKey) {
+      if (!careerKey) return;
+      cvData = JSON.parse(JSON.stringify(CAREER_TEMPLATES[careerKey]));
+      populateForm();
+      renderPreview();
+      evaluateRubric();
+    }
+
+    // Actualizar datos de inputs simples
+    function updateData(field, value) {
+      cvData[field] = value;
+      renderPreview();
+      evaluateRubric();
+      if (field === 'perfil') {
+        const words = value.trim().split(/\s+/).filter(Boolean).length;
+        document.getElementById('profileWords').innerText = `${words} palabras`;
+      }
+    }
+
+    // Actualizar educación
+    function updateEdu(field, value) {
+      cvData.educacion[0][field] = value;
+      renderPreview();
+      evaluateRubric();
+    }
+
+    // --- MANEJO DINÁMICO DE ACTIVIDADES EXTRACURRICULARES ---
+    function renderExtracurricularesForm() {
+      const container = document.getElementById('extracurricularesContainer');
+      container.innerHTML = "";
+
+      cvData.extracurriculares.forEach((act, actIdx) => {
+        const actDiv = document.createElement('div');
+        actDiv.className = "bg-slate-900/60 p-4 rounded-lg border border-slate-800 space-y-3 relative";
+        
+        actDiv.innerHTML = `
+          <button onclick="removeExtracurricular(${actIdx})" class="absolute top-3 right-3 text-red-500 hover:text-red-400 text-xs font-bold">
+            Eliminar
+          </button>
+          
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-[9px] font-bold text-slate-400 uppercase mb-0.5">Organización / Proyecto</label>
+              <input type="text" value="${act.organizacion}" oninput="updateExtracurricular(${actIdx}, 'organizacion', this.value)" class="w-full bg-slate-900 border border-slate-700 rounded p-1.5 text-xs text-white">
+            </div>
+            <div>
+              <label class="block text-[9px] font-bold text-slate-400 uppercase mb-0.5">Periodo de Duración</label>
+              <input type="text" value="${act.periodo}" oninput="updateExtracurricular(${actIdx}, 'periodo', this.value)" class="w-full bg-slate-900 border border-slate-700 rounded p-1.5 text-xs text-white">
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-[9px] font-bold text-slate-400 uppercase mb-0.5">Breve descripción de la organización</label>
+              <input type="text" value="${act.descripcion}" oninput="updateExtracurricular(${actIdx}, 'descripcion', this.value)" class="w-full bg-slate-900 border border-slate-700 rounded p-1.5 text-xs text-white">
+            </div>
+            <div>
+              <label class="block text-[9px] font-bold text-slate-400 uppercase mb-0.5">Tu Rol desempeñado</label>
+              <input type="text" value="${act.rol}" oninput="updateExtracurricular(${actIdx}, 'rol', this.value)" class="w-full bg-slate-900 border border-slate-700 rounded p-1.5 text-xs text-white">
+            </div>
+          </div>
+
+          <div class="space-y-2 mt-2">
+            <div class="flex justify-between items-center">
+              <span class="text-[9px] font-bold text-slate-400 uppercase">Logros Pedagógicos / Logros Clave</span>
+              <button onclick="addExtraBullet(${actIdx})" class="text-red-400 hover:text-red-300 text-[10px] font-bold">+ Logro</button>
+            </div>
+            <div id="bullets-container-${actIdx}" class="space-y-2">
+              <!-- Cargado por JS secundario -->
+            </div>
+          </div>
+        `;
+
+        container.appendChild(actDiv);
+
+        // Renderizar bullets de la actividad
+        const bulletsContainer = document.getElementById(`bullets-container-${actIdx}`);
+        act.logros.forEach((bullet, bulletIdx) => {
+          const bDiv = document.createElement('div');
+          bDiv.className = "flex items-center gap-2";
+          bDiv.innerHTML = `
+            <span class="text-slate-500 text-xs">•</span>
+            <input type="text" value="${bullet}" oninput="updateExtraBullet(${actIdx}, ${bulletIdx}, this.value)" class="flex-1 bg-slate-900 border border-slate-700 rounded p-1.5 text-xs text-white">
+            <button onclick="removeExtraBullet(${actIdx}, ${bulletIdx})" class="text-red-500 font-bold text-sm px-1">&times;</button>
+          `;
+          bulletsContainer.appendChild(bDiv);
+        });
+      });
+    }
+
+    function updateExtracurricular(actIndex, field, value) {
+      cvData.extracurriculares[actIndex][field] = value;
+      renderPreview();
+      evaluateRubric();
+    }
+
+    function updateExtraBullet(actIndex, bulletIndex, value) {
+      cvData.extracurriculares[actIndex].logros[bulletIndex] = value;
+      renderPreview();
+      evaluateRubric();
+    }
+
+    function addExtracurricular() {
+      cvData.extracurriculares.push({
+        organizacion: "NUEVA ENTIDAD / PROYECTO",
+        periodo: "Ene 2025 - Mar 2025",
+        descripcion: "Describe qué hacía la entidad.",
+        rol: "Rol realizado",
+        logros: ["Logro con verbo de acción (ej. Diseñé...)"]
+      });
+      renderExtracurricularesForm();
+      renderPreview();
+      evaluateRubric();
+    }
+
+    function removeExtracurricular(idx) {
+      cvData.extracurriculares.splice(idx, 1);
+      renderExtracurricularesForm();
+      renderPreview();
+      evaluateRubric();
+    }
+
+    function addExtraBullet(actIdx) {
+      cvData.extracurriculares[actIdx].logros.push("");
+      renderExtracurricularesForm();
+    }
+
+    function removeExtraBullet(actIdx, bulletIdx) {
+      cvData.extracurriculares[actIdx].logros.splice(bulletIdx, 1);
+      renderExtracurricularesForm();
+      renderPreview();
+      evaluateRubric();
+    }
+
+    // --- MANEJO DINÁMICO DE LOGROS ---
+    function renderLogrosForm() {
+      const container = document.getElementById('logrosContainer');
+      container.innerHTML = "";
+      cvData.logros.forEach((logro, idx) => {
+        const div = document.createElement('div');
+        div.className = "flex items-center gap-2";
+        div.innerHTML = `
+          <span class="text-slate-500 text-xs font-bold">${idx + 1}.</span>
+          <input type="text" value="${logro}" oninput="updateLogro(${idx}, this.value)" class="flex-1 bg-slate-900 border border-slate-700 rounded p-2 text-xs text-white">
+          <button onclick="removeLogro(${idx})" class="text-red-500 font-bold text-lg px-2">&times;</button>
+        `;
+        container.appendChild(div);
+      });
+    }
+
+    function updateLogro(idx, val) {
+      cvData.logros[idx] = val;
+      renderPreview();
+      evaluateRubric();
+    }
+
+    function addLogro() {
+      cvData.logros.push("");
+      renderLogrosForm();
+    }
+
+    function removeLogro(idx) {
+      cvData.logros.splice(idx, 1);
+      renderLogrosForm();
+      renderPreview();
+      evaluateRubric();
+    }
+
+    // --- MANEJO DINÁMICO DE INFORMACIÓN ADICIONAL ---
+    function renderAdicionalForm() {
+      const container = document.getElementById('adicionalContainer');
+      container.innerHTML = "";
+      cvData.adicional.forEach((item, idx) => {
+        const div = document.createElement('div');
+        div.className = "flex items-center gap-2";
+        div.innerHTML = `
+          <span class="text-slate-500 text-xs">•</span>
+          <input type="text" value="${item}" oninput="updateAdicional(${idx}, this.value)" class="flex-1 bg-slate-900 border border-slate-700 rounded p-2 text-xs text-white">
+          <button onclick="removeAdicional(${idx})" class="text-red-500 font-bold text-lg px-2">&times;</button>
+        `;
+        container.appendChild(div);
+      });
+    }
+
+    function updateAdicional(idx, val) {
+      cvData.adicional[idx] = val;
+      renderPreview();
+      evaluateRubric();
+    }
+
+    function addAdicional() {
+      cvData.adicional.push("");
+      renderAdicionalForm();
+    }
+
+    function removeAdicional(idx) {
+      cvData.adicional.splice(idx, 1);
+      renderAdicionalForm();
+      renderPreview();
+      evaluateRubric();
+    }
+
+    // --- RENDERIZACIÓN DE LA HOJA A4 DE VISTA PREVIA ---
+    function renderPreview() {
+      // 1. Cabecera Nombre
+      document.getElementById('preview-nombre').innerText = cvData.nombre || "TU NOMBRE COMPLETO";
+
+      // 2. Barra de Contacto
+      const bar = document.getElementById('preview-contact-bar');
+      bar.innerHTML = "";
+      
+      const details = [cvData.direccion, cvData.telefono, cvData.correo, cvData.linkedin];
+      details.forEach((det, idx) => {
+        if (det && det.trim() !== "") {
+          const span = document.createElement('span');
+          span.className = "px-1.5";
+          span.innerText = det;
+          bar.appendChild(span);
+        }
+      });
+      if (cvData.portafolio && cvData.portafolio.trim() !== "") {
+        const span = document.createElement('span');
+        span.className = "px-1.5 text-blue-800 underline font-medium cursor-pointer";
+        span.innerText = cvData.portafolio;
+        bar.appendChild(span);
+      }
+
+      // 3. Perfil
+      document.getElementById('preview-perfil').innerText = cvData.perfil || "Escribe tu perfil aquí.";
+
+      // 4. Educación
+      const eduContainer = document.getElementById('preview-educacion');
+      eduContainer.innerHTML = "";
+      cvData.educacion.forEach(edu => {
+        const div = document.createElement('div');
+        div.className = "mb-2";
+        div.innerHTML = `
+          <div class="flex justify-between items-baseline font-bold text-gray-900">
+            <span>${edu.institucion || "Universidad Tecnológica del Perú"}</span>
+            <span class="text-xs font-normal text-gray-700">${edu.periodo || "Mes Año – En curso"}</span>
+          </div>
+          <div class="text-gray-800 italic text-[9pt]">${edu.detalle || "Carrera y Ciclo"}</div>
+        `;
+        eduContainer.appendChild(div);
+      });
+
+      // 5. Extracurriculares
+      const extraContainer = document.getElementById('preview-extracurriculares');
+      const extraSection = document.getElementById('section-extracurriculares');
+      if (cvData.extracurriculares.length === 0) {
+        extraSection.classList.add('hidden');
+      } else {
+        extraSection.classList.remove('hidden');
+        extraContainer.innerHTML = "";
+        cvData.extracurriculares.forEach(act => {
+          const actDiv = document.createElement('div');
+          actDiv.className = "font-sans text-[9.5pt]";
+          
+          let listHtml = "";
+          act.logros.forEach(bullet => {
+            if (bullet && bullet.trim() !== "") {
+              listHtml += `<li>${bullet}</li>`;
+            }
+          });
+
+          actDiv.innerHTML = `
+            <div class="flex justify-between items-baseline font-bold text-gray-900">
+              <span>${act.organizacion}</span>
+              <span class="text-xs font-normal text-gray-700">${act.periodo}</span>
+            </div>
+            <div class="text-gray-500 italic text-[8.5pt] leading-tight mb-1">${act.descripcion}</div>
+            <div class="text-gray-900 font-semibold text-[9pt] mb-1">${act.rol}</div>
+            <ul class="list-disc pl-5 space-y-0.5 text-gray-800 text-[9pt] text-justify">
+              ${listHtml}
+            </ul>
+          `;
+          extraContainer.appendChild(actDiv);
+        });
+      }
+
+      // 6. Logros
+      const logrosContainer = document.getElementById('preview-logros');
+      const logrosSection = document.getElementById('section-logros');
+      const activeLogros = cvData.logros.filter(l => l && l.trim() !== "");
+      if (activeLogros.length === 0) {
+        logrosSection.classList.add('hidden');
+      } else {
+        logrosSection.classList.remove('hidden');
+        logrosContainer.innerHTML = "";
+        activeLogros.forEach(logro => {
+          const li = document.createElement('li');
+          li.innerText = logro;
+          logrosContainer.appendChild(li);
+        });
+      }
+
+      // 7. Adicional
+      const adicionalContainer = document.getElementById('preview-adicional');
+      const adicionalSection = document.getElementById('section-adicional');
+      const activeAdicional = cvData.adicional.filter(i => i && i.trim() !== "");
+      if (activeAdicional.length === 0) {
+        adicionalSection.classList.add('hidden');
+      } else {
+        adicionalSection.classList.remove('hidden');
+        adicionalContainer.innerHTML = "";
+        activeAdicional.forEach(item => {
+          const li = document.createElement('li');
+          li.innerText = item;
+          adicionalContainer.appendChild(li);
+        });
+      }
+    }
+
+    // --- EVALUACIÓN DE RÚBRICA ---
+    function evaluateRubric() {
+      let score = 0;
+      const feedback = [];
+
+      // 1. Estructura y organización (Máx 5 pts)
+      const hasName = cvData.nombre.trim() !== "" && cvData.nombre !== "TU NOMBRE COMPLETO";
+      const hasContact = cvData.correo.includes("@") && cvData.telefono.trim().length >= 9;
+      const hasEdu = cvData.educacion.length > 0 && cvData.educacion[0].institucion.trim() !== "";
+      const hasExtracurriculars = cvData.extracurriculares.length > 0;
+      const hasLogros = cvData.logros.length > 0;
+
+      if (hasName && hasContact && hasEdu && hasExtracurriculars && hasLogros) {
+        score += 5;
+        feedback.push({ category: "Estructura (5 pts)", type: "success", text: "¡Secciones correctas! Cumples con la estructura de la plantilla oficial de la UTP." });
+      } else {
+        score += 3;
+        feedback.push({ category: "Estructura (5 pts)", type: "warning", text: "Faltan completar datos esenciales como nombre, contacto o al menos una actividad extra." });
+      }
+
+      // 2. Perfil profesional (Máx 5 pts)
+      const profileWords = cvData.perfil.trim().split(/\s+/).length;
+      const hasUTP = cvData.perfil.toLowerCase().includes("universidad tecnológica del perú") || cvData.perfil.toUpperCase().includes("UTP");
+      const hasCareer = cvData.perfil.toLowerCase().includes("educación primaria") || cvData.perfil.toLowerCase().includes("primaria") || cvData.perfil.toLowerCase().includes("ingeniería") || cvData.perfil.toLowerCase().includes("derecho") || cvData.perfil.toLowerCase().includes("administración") || cvData.perfil.toLowerCase().includes("psicología");
+      const hasSkills = cvData.perfil.toLowerCase().includes("empatía") || cvData.perfil.toLowerCase().includes("paciencia") || cvData.perfil.toLowerCase().includes("trabajo en equipo") || cvData.perfil.toLowerCase().includes("analítica") || cvData.perfil.toLowerCase().includes("liderazgo");
+
+      if (profileWords >= 35 && profileWords <= 95 && hasUTP && hasCareer && hasSkills) {
+        score += 5;
+        feedback.push({ category: "Perfil Profesional (5 pts)", type: "success", text: "¡Párrafo impecable! Extensión idónea y menciona explícitamente a la UTP, habilidades blandas, técnicas e interés laboral." });
+      } else {
+        score += 3;
+        let warningText = "Tu perfil requiere mejoras: ";
+        if (profileWords < 35) warningText += "Debe tener un mínimo de 35 palabras. ";
+        if (!hasUTP) warningText += "Recuerda mencionar que estudias en la 'Universidad Tecnológica del Perú'. ";
+        feedback.push({ category: "Perfil Profesional (5 pts)", type: "warning", text: warningText });
+      }
+
+      // 3. Coherencia / Experiencia extracurricular (Máx 10 pts)
+      const actionVerbs = ["diseñé", "implementé", "elaboré", "coordiné", "dirigí", "apoyé", "organicé", "lideré", "asistí", "planifiqué"];
+      let usesActionVerbs = false;
+      cvData.extracurriculares.forEach(act => {
+        act.logros.forEach(logro => {
+          const words = logro.toLowerCase().split(/\s+/);
+          words.forEach(w => {
+            if (actionVerbs.some(verb => w.startsWith(verb.substring(0, 5)))) {
+              usesActionVerbs = true;
+            }
+          });
+        });
+      });
+
+      if (cvData.extracurriculares.length >= 2 && usesActionVerbs) {
+        score += 10;
+        feedback.push({ category: "Logros y Actividades (10 pts)", type: "success", text: "Tus voluntariados y proyectos redactados con verbos de acción fuertes justifican la ausencia de empleo convencional." });
+      } else {
+        score += 7;
+        feedback.push({ category: "Logros y Actividades (10 pts)", type: "warning", text: "Asegúrate de describir al menos 2 actividades y que el primer término de cada logro sea un verbo de acción fuerte (ej. Diseñé, Dirigí)." });
+      }
+
+      // Actualizar DOM
+      document.getElementById('rubricScoreDisplay').innerText = `${score} / 20 pts`;
+      document.getElementById('rubricProgressBar').style.width = `${(score / 20) * 100}%`;
+      
+      if (score >= 18) {
+        document.getElementById('rubricScoreDisplay').className = "font-extrabold text-base text-emerald-400";
+        document.getElementById('rubricProgressBar').className = "h-full bg-emerald-500 rounded-full transition-all duration-500";
+      } else {
+        document.getElementById('rubricScoreDisplay').className = "font-extrabold text-base text-amber-400";
+        document.getElementById('rubricProgressBar').className = "h-full bg-amber-500 rounded-full transition-all duration-500";
+      }
+
+      const fList = document.getElementById('feedbackList');
+      fList.innerHTML = "";
+      feedback.forEach(item => {
+        const div = document.createElement('div');
+        div.className = "flex gap-2 items-start text-xs text-slate-300 bg-slate-900/30 p-2 rounded border border-slate-800";
+        div.innerHTML = `
+          <span class="${item.type === 'success' ? 'text-emerald-400' : 'text-amber-400'} font-bold">
+            ${item.type === 'success' ? '✓' : '⚠'}
+          </span>
+          <div>
+            <span class="font-semibold text-slate-400">${item.category}: </span>
+            ${item.text}
+          </div>
+        `;
+        fList.appendChild(div);
+      });
+    }
+
+    // Inicialización al cargar
+    window.onload = function() {
+      populateForm();
+      renderPreview();
+      evaluateRubric();
+      const initialWords = cvData.perfil.trim().split(/\s+/).filter(Boolean).length;
+      document.getElementById('profileWords').innerText = `${initialWords} palabras`;
+    }
+  </script>
+</body>
+</html>
